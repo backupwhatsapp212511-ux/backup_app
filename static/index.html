@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASSETRACK · Inventario y Mantenimiento de Equipos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Barra lateral -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="12" rx="1.5"/>
+          <path d="M8 20h8M12 16v4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">ASSETRACK</span>
+        <span class="brand-sub">Consola de Hardware</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-ico">◆</span> Panel de Control
+      </button>
+      <button class="nav-item" data-view="assets">
+        <span class="nav-ico">▣</span> Equipos
+      </button>
+      <button class="nav-item" data-view="maintenance">
+        <span class="nav-ico">⟳</span> Mantenimiento
+      </button>
+      <button class="nav-item" data-view="warranty">
+        <span class="nav-ico">◈</span> Garantías
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-pill">
+        <span class="pulse-dot"></span> Inventario en tiempo real
+      </div>
+    </div>
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="main">
+
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="view-title">Panel de Control</h1>
+        <p id="view-subtitle">Resumen general — estado de equipos, garantías y mantenimientos</p>
+      </div>
+      <div class="topbar-actions" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <a href="/api/reports/assets" class="btn btn-ghost" download style="text-decoration: none;">
+          📥 Exportar Inventario
+        </a>
+        <a href="/api/reports/maintenance" class="btn btn-ghost" download style="text-decoration: none;">
+          🛠️ Exportar Mantenimientos
+        </a>
+        <button class="btn btn-primary" id="btn-add-asset">+ Registrar Equipo</button>
+      </div>
+    </header>
+
+    <!-- VISTA PANEL DE CONTROL -->
+    <section class="view" id="view-dashboard">
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <div class="panel-row">
+        <div class="panel panel-alerts">
+          <div class="panel-head">
+            <h2>Alertas de Garantía</h2>
+            <span class="tag-count" id="warranty-alert-count">0</span>
+          </div>
+          <div class="alert-list" id="warranty-alerts"></div>
+        </div>
+        <div class="panel panel-alerts">
+          <div class="panel-head">
+            <h2>Alertas de Mantenimiento</h2>
+            <span class="tag-count" id="maintenance-alert-count">0</span>
+          </div>
+          <div class="alert-list" id="maintenance-alerts"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Equipos por Categoría</h2>
+        </div>
+        <div class="category-bars" id="category-bars"></div>
+      </div>
+    </section>
+
+    <!-- VISTA EQUIPOS -->
+    <section class="view hidden" id="view-assets">
+      <div class="toolbar">
+        <input type="text" id="asset-search" placeholder="Buscar placa, serial, nombre, responsable…" class="input search-input">
+        <select id="filter-category" class="input select-input">
+          <option value="">Todas las Categorías</option>
+        </select>
+        <select id="filter-status" class="input select-input">
+          <option value="">Todos los Estados</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="assets-table">
+          <thead>
+            <tr>
+              <th>Placa</th><th>Equipo</th><th>Categoría</th><th>Responsable</th>
+              <th>Ubicación</th><th>Estado</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="assets-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISTA MANTENIMIENTO -->
+    <section class="view hidden" id="view-maintenance">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Programaciones Activas y Próximas</h2>
+          <button class="btn btn-ghost" id="btn-add-schedule">+ Nueva Programación</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="schedules-table">
+            <thead>
+              <tr><th>Equipo</th><th>Tipo</th><th>Frecuencia</th><th>Próxima Fecha</th><th>Técnico</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="schedules-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Historial de Mantenimientos</h2>
+          <div style="display: flex; gap: 8px;">
+            <a href="/api/reports/maintenance" class="btn btn-ghost" download style="text-decoration: none;">
+              📥 Exportar
+            </a>
+            <button class="btn btn-ghost" id="btn-log-maintenance">+ Registrar Mantenimiento</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="records-table">
+            <thead>
+              <tr><th>Equipo</th><th>Tipo</th><th>Estado</th><th>Programado</th><th>Completado</th><th>Técnico</th><th>Costo</th></tr>
+            </thead>
+            <tbody id="records-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA GARANTÍAS -->
+    <section class="view hidden" id="view-warranty">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Registros de Garantías</h2>
+          <button class="btn btn-ghost" id="btn-add-warranty">+ Agregar Garantía</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="warranty-table">
+            <thead>
+              <tr><th>Equipo</th><th>Proveedor</th><th>Tipo</th><th>Inicio</th><th>Vencimiento</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody id="warranty-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Modal de Detalle / Edición de Equipo -->
+<div class="modal-backdrop hidden" id="modal-backdrop">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h2 id="modal-title">Registrar Equipo</h2>
+      <button class="modal-close" id="modal-close">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
